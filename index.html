@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Claude Architect Foundations Trainer</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">CA</div>
+          <div>
+            <h1>Foundations Trainer</h1>
+            <p>題庫、錯題、GPT 答疑工作台</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="主要功能">
+          <button class="nav-item active" data-view="dashboard">總覽</button>
+          <button class="nav-item" data-view="study">刷題</button>
+          <button class="nav-item" data-view="review">錯題</button>
+          <button class="nav-item" data-view="library">題庫</button>
+          <button class="nav-item" data-view="companion">GPT 答疑</button>
+        </nav>
+
+        <section class="side-panel">
+          <h2>目前弱點</h2>
+          <div id="weaknessList" class="weakness-list"></div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Claude Certified Architect - Foundations</p>
+            <h2 id="viewTitle">總覽</h2>
+          </div>
+          <div class="top-actions">
+            <button id="resetDemoBtn" class="button subtle">重置示範資料</button>
+            <button id="exportBtn" class="button">匯出資料</button>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active" aria-labelledby="viewTitle">
+          <div class="metrics-grid">
+            <article class="metric">
+              <span>已作答</span>
+              <strong id="metricAttempts">0</strong>
+              <small>總作答次數</small>
+            </article>
+            <article class="metric">
+              <span>正確率</span>
+              <strong id="metricAccuracy">0%</strong>
+              <small>所有作答平均</small>
+            </article>
+            <article class="metric">
+              <span>已碰過題目</span>
+              <strong id="metricCoverage">0/0</strong>
+              <small>不重複題數</small>
+            </article>
+            <article class="metric">
+              <span>待複習</span>
+              <strong id="metricMistakes">0</strong>
+              <small>最近答錯題目</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <h3>五大主題覆蓋率</h3>
+                <p>看哪一區還沒練夠，不要只刷自己順手的題。</p>
+              </div>
+              <div id="topicProgress" class="progress-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>題源比例</h3>
+                <p>官方公開題與 AI 仿真題必須分清楚。</p>
+              </div>
+              <div id="sourceMix" class="source-mix"></div>
+            </section>
+
+            <section class="panel wide">
+              <div class="panel-head">
+                <h3>最近作答</h3>
+                <p>用錯題回饋來修正觀念，不只是累積題數。</p>
+              </div>
+              <div id="recentAttempts" class="attempt-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="study" class="view">
+          <div class="study-layout">
+            <section class="panel filters">
+              <h3>出題篩選</h3>
+              <label>
+                主題
+                <select id="topicFilter"></select>
+              </label>
+              <label>
+                場景
+                <select id="scenarioFilter"></select>
+              </label>
+              <label>
+                題源
+                <select id="sourceFilter"></select>
+              </label>
+              <label>
+                證據等級
+                <select id="evidenceFilter"></select>
+              </label>
+              <button id="nextQuestionBtn" class="button full">抽下一題</button>
+              <p class="hint">初期建議一次只練一個主題，後期再混合模考。</p>
+            </section>
+
+            <section class="question-surface" aria-live="polite">
+              <div id="questionCard" class="question-card"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="review" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>錯題本</h3>
+              <p>每次答錯都會留下題目、錯選答案、陷阱與官方依據。</p>
+            </div>
+            <div id="mistakeList" class="mistake-list"></div>
+          </section>
+        </section>
+
+        <section id="library" class="view">
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <h3>題庫清單</h3>
+                <p>題源標籤會直接影響信任等級，不能混在一起。</p>
+              </div>
+              <div id="questionTable" class="question-table"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>匯入題目</h3>
+                <p>支援 JSON 陣列；可以從 ChatGPT Project 生成後貼進來。</p>
+              </div>
+              <textarea id="importBox" class="import-box" spellcheck="false" placeholder='貼上 [{"id":"A-101",...}]'></textarea>
+              <button id="importBtn" class="button full">匯入 JSON</button>
+              <div id="importMessage" class="status-line"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="companion" class="view">
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <h3>一鍵問 GPT</h3>
+                <p>Web App 管進度，ChatGPT GPT 負責深度解惑。</p>
+              </div>
+              <label>
+                你的答疑 GPT 連結
+                <input id="gptUrlInput" type="url" placeholder="https://chatgpt.com/g/..." autocomplete="off">
+              </label>
+              <label>
+                目前學習弱點摘要
+                <textarea id="learnerContextInput" class="small-textarea" placeholder="例如：我常把 prompt reminder 誤判成 hard gate。"></textarea>
+              </label>
+              <div class="prompt-actions">
+                <button id="copyPromptBtn" class="button">複製目前題目 Prompt</button>
+                <button id="openGptBtn" class="button strong">打開答疑 GPT</button>
+              </div>
+              <pre id="promptPreview" class="prompt-preview"></pre>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h3>GPT Instruction</h3>
+                <p>可以直接貼到 GPT Builder 的 Instructions。</p>
+              </div>
+              <button id="copyInstructionBtn" class="button full">複製 GPT Instruction</button>
+              <pre id="instructionPreview" class="instruction-preview"></pre>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="./data/seed-questions.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
